@@ -1,0 +1,15 @@
+{
+  "environment": "production",
+  "toggles": {
+    "quick_offer": {
+      "enabled": true,
+      "owner": "zlkNx16",
+      "description": "Allow one-click price offers on NTUST exchange listings"
+    },
+    "instant_search_suggest": {
+      "enabled": false,
+      "owner": "zlkNx16",
+      "description": "Real-time autocomplete suggestions in campus search bar"
+    }
+  }
+}
