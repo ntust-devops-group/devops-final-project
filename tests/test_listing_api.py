@@ -120,7 +120,73 @@ class TestListingAPI(unittest.TestCase):
             response["error"]["code"],
             "CONFLICT"
         )
+    def test_service_exception_returns_500(self):
+        self.create_item.side_effect = RuntimeError(
+            "Database connection failed"
+        )
+
+        status, response = self.handle(
+            self.valid_item
+        )
+
+        self.assertEqual(status, 500)
+        self.assertFalse(response["success"])
+
+        self.assertEqual(
+            response["error"]["code"],
+            "INTERNAL_SERVER_ERROR"
+        )
+
+        self.assertEqual(
+            response["error"]["message"],
+            "Unable to create item listing."
+        )
+
+        self.create_item.assert_called_once_with(
+            self.valid_item
+        )
+
+    def test_service_exception_hides_internal_details(self):
+        sensitive_error = (
+            "Database connection failed: "
+            "host=internal-db password=mock-secret"
+        )
+
+        self.create_item.side_effect = RuntimeError(
+            sensitive_error
+        )
+
+        with self.assertLogs(
+            "src.listing_api", level="ERROR"
+        ) as captured_logs:
+            status, response = self.handle(
+                self.valid_item
+            )
+
+        self.assertEqual(status, 500)
+
+        self.assertEqual(response, {
+            "success": False,
+            "error": {
+                "code": "INTERNAL_SERVER_ERROR",
+                "message": "Unable to create item listing."
+            }
+        })
+
+        response_text = str(response)
+
+        self.assertNotIn("internal-db", response_text)
+        self.assertNotIn("mock-secret", response_text)
+        self.assertNotIn(sensitive_error, response_text)
+
+        log_text = str(captured_logs.output)
+
+        self.assertNotIn("mock-secret", log_text)
+        self.assertNotIn("internal-db", log_text)
+
+
 
 
 if __name__ == "__main__":
     unittest.main()
+
