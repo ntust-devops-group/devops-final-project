@@ -1,0 +1,30 @@
+name: PR CI Check
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  ci-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run syntax and config validation
+        run: |
+          if [ -f "scripts/validate_toggles.py" ]; then
+            python3 scripts/validate_toggles.py
+          fi
+          if [ -d "tests" ] && [ -n "$(ls -A tests/*.py 2>/dev/null)" ]; then
+            pip install pytest
+            pytest
+          fi
+          echo "PR CI check passed."
