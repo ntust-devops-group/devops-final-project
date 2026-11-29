@@ -2,7 +2,7 @@
   "environment": "production",
   "toggles": {
     "quick_offer": {
-      "enabled": true,
+      "enabled": false,
       "owner": "zlkNx16",
       "description": "Allow one-click price offers on NTUST exchange listings"
     },
